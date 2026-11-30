@@ -54,10 +54,12 @@ for label, route in [('首页', '/'), ('归档', '/archives/'), ('标签', '/tag
 for route in ['archives', 'tags', 'categories', 'about']:
     assert (ROOT / route / 'index.html').exists(), route
 data = json.loads((ROOT / 'index.json').read_text(encoding='utf-8'))
-assert {p['url'] for p in data} == {'/posts/aims/', '/posts/hybridflow/'}
+post_urls = {'/posts/' + p.parent.name + '/' for p in (ROOT / 'posts').glob('*/index.html')
+             if p.parent.name != 'page'}
+assert {p['url'] for p in data} == post_urls
 assert any('离线画像' in p['content'] for p in data)
 assert all(p['categories'] == ['论文阅读'] for p in data)
-for slug in ['aims', 'hybridflow']:
+for slug in ['aims', 'hybridflow', 'pipesd']:
     text = (ROOT / 'posts' / slug / 'index.html').read_text(encoding='utf-8')
     assert 'article-toc' in text and '<math' in text, slug
 assert not errors, '\n'.join(errors)
